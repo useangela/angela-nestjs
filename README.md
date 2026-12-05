@@ -1,11 +1,11 @@
-# @fin-integrity/nestjs
+# @useangela/nestjs
 
-NestJS module for [**fin-integrity**](https://github.com/HatemSaadallah/fin-integrity-node) — _reconciliation-as-you-code_. Register once and inject the core [`@fin-integrity/node`](https://github.com/HatemSaadallah/fin-integrity-node) client anywhere via Nest DI.
+NestJS module for [**angela**](https://github.com/useangela/angela-node) — _reconciliation-as-you-code_. Register once and inject the core [`@useangela/node`](https://github.com/useangela/angela-node) client anywhere via Nest DI.
 
 ## Install
 
 ```bash
-npm install @fin-integrity/node @fin-integrity/nestjs
+npm install @useangela/node @useangela/nestjs
 ```
 
 ## Usage
@@ -14,10 +14,10 @@ Register at the root:
 
 ```ts
 import { Module } from "@nestjs/common";
-import { FinIntegrityModule } from "@fin-integrity/nestjs";
+import { AngelaModule } from "@useangela/nestjs";
 
 @Module({
-  imports: [FinIntegrityModule.forRoot({ apiKey: process.env.FIN_INTEGRITY_KEY })],
+  imports: [AngelaModule.forRoot({ apiKey: process.env.ANGELA_KEY })],
 })
 export class AppModule {}
 ```
@@ -26,11 +26,11 @@ Inject the client in any provider:
 
 ```ts
 import { Injectable } from "@nestjs/common";
-import { FinIntegrityClient } from "@fin-integrity/node";
+import { AngelaClient } from "@useangela/node";
 
 @Injectable()
 export class BillingService {
-  constructor(private readonly fi: FinIntegrityClient) {}
+  constructor(private readonly fi: AngelaClient) {}
 
   onCharge(orderId: string, chargeId: string, minor: number) {
     this.fi.processor.record({
@@ -48,8 +48,8 @@ export class BillingService {
 }
 ```
 
-The module is `global`, so you only import it once. Use the `FinIntegrityClient` class as the injection token (or the exported `FIN_INTEGRITY_CLIENT` token).
+The module is `global`, so you only import it once. Use the `AngelaClient` class as the injection token (or the exported `ANGELA_CLIENT` token).
 
 ## License
 
-[MIT](./LICENSE) © fin-integrity
+[MIT](./LICENSE) © angela

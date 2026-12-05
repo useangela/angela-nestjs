@@ -1,9 +1,9 @@
 {
-  "name": "@fin-integrity/nestjs",
+  "name": "@useangela/nestjs",
   "version": "0.1.0",
-  "description": "NestJS module for fin-integrity — inject the reconciliation client via Nest DI.",
+  "description": "NestJS module for angela — inject the reconciliation client via Nest DI.",
   "keywords": [
-    "fin-integrity",
+    "angela",
     "reconciliation",
     "nestjs",
     "stripe",
@@ -11,14 +11,14 @@
     "payments"
   ],
   "license": "MIT",
-  "author": "fin-integrity",
+  "author": "angela",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HatemSaadallah/fin-integrity-nestjs.git"
+    "url": "git+https://github.com/useangela/angela-nestjs.git"
   },
-  "homepage": "https://github.com/HatemSaadallah/fin-integrity-nestjs#readme",
+  "homepage": "https://github.com/useangela/angela-nestjs#readme",
   "bugs": {
-    "url": "https://github.com/HatemSaadallah/fin-integrity-nestjs/issues"
+    "url": "https://github.com/useangela/angela-nestjs/issues"
   },
   "type": "module",
   "main": "./dist/index.cjs",
@@ -45,7 +45,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@fin-integrity/node": "^0.1.0"
+    "@useangela/node": "^0.2.0"
   },
   "peerDependencies": {
     "@nestjs/common": ">=9"

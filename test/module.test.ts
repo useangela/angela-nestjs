@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { Test } from "@nestjs/testing";
-import type { EventEnvelope, Transport } from "@fin-integrity/node";
-import { FinIntegrityClient, FinIntegrityModule, FIN_INTEGRITY_CLIENT } from "../src/index.js";
+import type { EventEnvelope, Transport } from "@useangela/node";
+import { AngelaClient, AngelaModule, ANGELA_CLIENT } from "../src/index.js";
 
 class Capture implements Transport {
   sent: EventEnvelope[] = [];
@@ -10,26 +10,26 @@ class Capture implements Transport {
   }
 }
 
-async function bootstrap(config: Parameters<typeof FinIntegrityModule.forRoot>[0]) {
-  const moduleRef = await Test.createTestingModule({ imports: [FinIntegrityModule.forRoot(config)] }).compile();
+async function bootstrap(config: Parameters<typeof AngelaModule.forRoot>[0]) {
+  const moduleRef = await Test.createTestingModule({ imports: [AngelaModule.forRoot(config)] }).compile();
   const app = await moduleRef.init();
   return app;
 }
 
-describe("FinIntegrityModule.forRoot", () => {
+describe("AngelaModule.forRoot", () => {
   it("returns a global module exporting both the class and the token", () => {
-    const mod = FinIntegrityModule.forRoot({ dryRun: true });
-    expect(mod.module).toBe(FinIntegrityModule);
+    const mod = AngelaModule.forRoot({ dryRun: true });
+    expect(mod.module).toBe(AngelaModule);
     expect(mod.global).toBe(true);
-    expect(mod.exports).toEqual(expect.arrayContaining([FinIntegrityClient, FIN_INTEGRITY_CLIENT]));
+    expect(mod.exports).toEqual(expect.arrayContaining([AngelaClient, ANGELA_CLIENT]));
   });
 
   it("resolves both providers to the SAME client — two would double-send every event", async () => {
     const t = new Capture();
     const app = await bootstrap({ transport: t, batch: { maxSize: 1 } });
 
-    const byClass = app.get(FinIntegrityClient);
-    const byToken = app.get<FinIntegrityClient>(FIN_INTEGRITY_CLIENT);
+    const byClass = app.get(AngelaClient);
+    const byToken = app.get<AngelaClient>(ANGELA_CLIENT);
     expect(byToken).toBe(byClass);
 
     // Behavioral proof of a single instance: recording once through each handle
@@ -47,14 +47,14 @@ describe("FinIntegrityModule.forRoot", () => {
     const t = new Capture();
     const app = await bootstrap({ transport: t, batch: { maxSize: 1 }, environment: "staging" });
 
-    app.get(FinIntegrityClient).processor.record({
+    app.get(AngelaClient).processor.record({
       type: "payment",
       source: "stripe",
       reference: "order_7",
       external_id: "ch_7",
       amount: { minor: 4999, currency: "USD" },
     });
-    await app.get(FinIntegrityClient).flush();
+    await app.get(AngelaClient).flush();
 
     // The configured transport received it: config reached the constructor.
     expect(t.sent).toHaveLength(1);
@@ -73,7 +73,7 @@ describe("FinIntegrityModule.forRoot", () => {
     const before = process.listenerCount("SIGTERM");
     // Defining the module many times must not spawn clients, flush intervals,
     // or stack process listeners — this used to happen at forRoot() call time.
-    for (let i = 0; i < 12; i++) FinIntegrityModule.forRoot({ dryRun: true });
+    for (let i = 0; i < 12; i++) AngelaModule.forRoot({ dryRun: true });
     expect(process.listenerCount("SIGTERM")).toBe(before);
   });
 });
@@ -85,7 +85,7 @@ describe("shutdown draining", () => {
     // arrives at the transport got there because shutdown drained the queue.
     const app = await bootstrap({ transport: t, batch: { maxSize: 500, flushMs: 60_000 } });
 
-    app.get(FinIntegrityClient).processor.record({
+    app.get(AngelaClient).processor.record({
       type: "payment",
       reference: "order_tail",
       external_id: "ch_tail",
@@ -108,7 +108,7 @@ describe("shutdown draining", () => {
       },
     };
     const app = await bootstrap({ transport: slow, batch: { maxSize: 500, flushMs: 60_000 } });
-    app.get(FinIntegrityClient).processor.record({
+    app.get(AngelaClient).processor.record({
       type: "payment",
       reference: "o", external_id: "ch_slow", amount: { minor: 1, currency: "usd" },
     });
@@ -119,7 +119,7 @@ describe("shutdown draining", () => {
 
   it("stops the flush interval on shutdown", async () => {
     const app = await bootstrap({ dryRun: true, batch: { flushMs: 60_000 } });
-    const client = app.get(FinIntegrityClient);
+    const client = app.get(AngelaClient);
     const shutdown = vi.spyOn(client, "shutdown");
     await app.close();
     expect(shutdown).toHaveBeenCalledTimes(1);
